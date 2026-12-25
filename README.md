@@ -17,7 +17,7 @@
 3. Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.
 4. 게시 후 `https://계정명.github.io/daily-drinks/`를 아이폰 Chrome에서 엽니다.
 
-중요: GitHub Pages 웹페이지는 공개 접근될 수 있습니다. 홈페이지에 비밀번호를 거는 기능은 없습니다. 음용 기록은 GitHub 저장소에 올리지 않으며 현재 브라우저의 localStorage에 남습니다. 앱 파일의 GitHub 게시 여부는 호스팅을 활성화해야 확인 가능합니다. 브라우저 데이터가 삭제되면 기록도 없어질 수 있으므로 JSON 백업을 주기적으로 저장하십시오. 다른 기기와 동기화되지 않습니다.
+중요: GitHub Pages 웹페이지는 공개 접근될 수 있습니다. 홈페이지에 비밀번호를 거는 기능은 없습니다. 음용 기록은 GitHub 저장소에 올리지 않으며 현재 브라우저의 localStorage에 남습니다. 앱 파일의 GitHub 게시 여부는 호스팅을 활성화해야 확인 가능합니다. 브라우저 데이터가 삭제되면 기록도 없어질 수 있으므로 JSON 백업을 주기적으로 저장하십시오. 비로그인 상태에서는 다른 기기와 자동 동기화되지 않습니다.
 
 ## 데이터·의학적 안내
 - 음료량 100% 달성은 총 음료 마신 양에 대한 사용자 개인 목표입니다. 실제 체내 수분량이나 건강 상태를 측정하지 않습니다.
@@ -59,3 +59,23 @@ PC에서 확인하려면 압축 해제 후 index.html을 Chrome에서 열면 됩
 
 ## v1.2.1 수정
 - 날짜·시간 입력칸이 정해진 너비를 벗어나 옆 칸과 겹치는 문제입니다.
+
+
+## v1.2.4 개발 버전: 선택형 Google 동기화
+
+설정·백업 → 내 데이터 저장·출력 → Google로 연결에서만 최초 로그인을 선택합니다. 기존 비로그인 기록은 그대로 별도로 저장합니다. Google 계정 연결 시 사용자 UID마다 분리된 기록과 설정을 사용합니다. 기존 기기 기록과 설정은 확인 후 가져올 수 있습니다. JSON 복원에서 같은 ID가 있으면 기존 기록을 유지합니다. 각각 직접 입력한 별개의 기록은 같은 시간·음료라도 삭제하지 않습니다.
+
+다른 기록은 병합하고 같은 기록 또는 설정의 동시 수정이면 이 기기/클라우드 중 유지할 내용을 선택합니다. 삭제 표시를 클라우드에 유지합니다. 연결 중 오프라인이면 기기에 저장하고 재연결 시 동기화합니다. 오프라인에서 앱을 다시 열 때 인증 SDK를 불러올 수 없으면 비로그인 모드로만 열릴 수 있습니다.
+
+### 개발자 최초 설정 (일반 사용자는 하지 않음)
+
+1. https://console.firebase.google.com/ 에서 프로젝트를 생성합니다. Spark 무료 플랜을 사용합니다. 무료 할당량을 넘으면 동기화가 제한될 수 있으며 Blaze 유료 플랜으로 전환할 필요는 없습니다.
+2. 프로젝트 설정 → 내 앱 → 웹 앱 등록 → Firebase 웹 구성 객체 복사. 서비스 계정 비밀키, OAuth client secret, 관리자 키는 절대로 사용하지 않습니다.
+3. Authentication → Sign-in method → Google 사용 설정. Authentication → Settings → Authorized domains에 `lil-virgin.github.io` 등록.
+4. Firestore Database의 Standard edition을 생성하고 Production 모드를 선택합니다. Rules 탭에 저장소의 `firestore.rules` 내용을 게시합니다. 별도 프로젝트 사용을 권장합니다. 기존 프로젝트의 다른 DB 규칙을 덮어쓰지 마세요. Firebase CLI를 쓰면 프로젝트를 정확히 선택한 후 `firebase deploy --only firestore:rules,firestore:indexes --project <project-id>` 로 규칙과 인덱스를 배포할 수 있습니다.
+5. 규칙 배포 후 `cloud-config.js`의 null을 웹 구성 객체로 교체합니다. Firebase 웹 설정은 공개 식별 정보이며 실제 데이터 보호는 Firebase 인증과 서버 규칙을 사용합니다.
+6. GitHub Pages에 게시하고 동일 계정의 두 기기 동기화, 다른 계정 접근 차단, 동시 수정, 삭제, 로그아웃을 확인합니다. 팝업이 차단되면 Chrome 또는 Safari에서 직접 열어 시도합니다. iPhone 홈 화면 PWA 로그인은 실제 기기 검증이 필요합니다.
+
+개인 데이터는 GitHub에 저장되지 않습니다. 연결한 계정 데이터는 Firebase에 저장되며 프로젝트 운영자는 관리 권한으로 접근할 수 있습니다. 종단간 암호화 기능은 아닙니다. 연결 해제 후 계정의 로컬 캐시는 앱에서 표시되지 않지만 기기에서 물리적으로 삭제되지는 않습니다. JSON 백업을 정기적으로 보관하세요.
+
+이 개발 버전의 cloud-config.js는 설정 전까지 null로 유지합니다. 실제 Firebase 로그인과 보안 규칙 검증은 초기 계정 설정 후 진행해야 합니다.
