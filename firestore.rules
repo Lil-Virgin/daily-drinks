@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function validItem() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['key', 'payload', 'rev', 'deleted'])
+        && d.keys().hasOnly(['key', 'payload', 'rev', 'deleted'])
+        && d.key is string && d.key.size() > 0 && d.key.size() <= 1500
+        && d.rev is int && d.rev > 0
+        && d.deleted is bool
+        && ((d.deleted == true && d.payload == null)
+          || (d.deleted == false && d.payload is string && d.payload.size() <= 850000));
+    }
+    match /dailyDrinksUsers/{uid}/items/{itemId} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validItem() && request.resource.data.rev == 1;
+      allow update: if owner(uid) && validItem()
+        && request.resource.data.key == resource.data.key
+        && request.resource.data.rev == resource.data.rev + 1;
+      // Keep deletion markers so offline devices cannot silently resurrect records.
+      allow delete: if false;
+    }
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
