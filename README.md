@@ -25,9 +25,6 @@
 - 미국 국립학술원에서 제시한 총 수분량(여성 2.7L, 남성 3.7L)은 음식 수분을 포함합니다.
 - 미국 FDA의 하루 카페인 400mg은 일반적인 성인 참고치이지 개인별 안전 보증이 아닙니다.
 
-## 참조 및 라이선스
-별도 구현. 기능·사용성 참고: https://github.com/caffeinecalculator/caffeinecalculator.github.io (README의 MIT 표시와 달리 LICENSE 파일은 GPLv3로 기록), https://github.com/aloth/mindful-coffee (저장소 LICENSE는 독점 소프트웨어). 원본 코드를 복사하지 않았습니다.
-
 ## v1.1 추가 기능
 - 빠른 기록 버튼 생성, 이름·용량·카페인 편집, 순서 변경, 삭제, 기본값 복원.
 - 직접 입력 시 이름 지정 가능, 최근 직접 입력 음료 6개 재사용, 빠른 기록에 추가.
